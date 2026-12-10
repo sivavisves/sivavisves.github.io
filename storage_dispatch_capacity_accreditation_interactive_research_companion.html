@@ -1,0 +1,1192 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Market-based Storage Dispatch &amp; Capacity Accreditation | Interactive Research Companion</title>
+
+  <!-- Google Fonts: Newsreader (Editorial Serif), Inter (UI/Body), JetBrains Mono (Data/Math) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;0,6..72,700;1,6..72,400&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['Newsreader', 'Georgia', 'serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            paper: '#fafaf9',
+            ink: '#1c1917',
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Plotly.js CDN -->
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+
+  <style>
+    body {
+      background-color: #fafaf9;
+      color: #1c1917;
+      -webkit-font-smoothing: antialiased;
+    }
+    .editorial-prose {
+      max-width: 720px;
+    }
+    .chart-container {
+      width: 100%;
+      min-height: 400px;
+    }
+    .math-var {
+      font-family: 'Newsreader', Georgia, serif;
+      font-style: italic;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f5f5f4;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #d6d3d1;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a8a29e;
+    }
+  </style>
+</head>
+<body class="font-sans text-stone-800 selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast Notification for BibTeX Copy -->
+  <div id="toast" class="fixed bottom-6 right-6 z-50 hidden items-center gap-2.5 rounded-xl bg-stone-900 px-4 py-3 text-sm font-medium text-white shadow-xl transition-all duration-300">
+    <svg class="h-4 w-4 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+    </svg>
+    <span id="toast-message">BibTeX citation copied to clipboard</span>
+  </div>
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="sticky top-0 z-40 border-b border-stone-200/80 bg-white/90 backdrop-blur-md">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
+      <a href="#overview" class="flex items-center gap-2.5 group">
+        <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-stone-900 text-xs font-mono font-semibold text-white group-hover:bg-indigo-600 transition-colors">EE</span>
+        <div class="hidden sm:block">
+          <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">Interactive Companion</p>
+          <p class="text-sm font-serif font-semibold text-stone-900 leading-tight">Storage Dispatch &amp; Accreditation</p>
+        </div>
+      </a>
+
+      <nav class="flex items-center gap-1 sm:gap-2 text-xs sm:text-sm font-medium text-stone-600">
+        <a href="#overview" class="rounded-lg px-2.5 py-1.5 hover:bg-stone-100 hover:text-stone-900 transition-colors">Overview</a>
+        <a href="#waterfall" class="rounded-lg px-2.5 py-1.5 hover:bg-stone-100 hover:text-stone-900 transition-colors">Waterfall</a>
+        <a href="#dashboard" class="rounded-lg px-2.5 py-1.5 hover:bg-stone-100 hover:text-stone-900 transition-colors">ERCOT Data</a>
+        <a href="#methodology" class="rounded-lg px-2.5 py-1.5 hover:bg-stone-100 hover:text-stone-900 transition-colors hidden md:inline-block">Methodology</a>
+        <button onclick="copyBibtex()" class="ml-1 inline-flex items-center gap-1.5 rounded-lg border border-stone-300 bg-white px-3 py-1.5 text-xs font-medium text-stone-700 shadow-sm hover:bg-stone-50 hover:text-stone-900 transition-colors">
+          <svg class="h-3.5 w-3.5 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>BibTeX</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 1: HERO & EXECUTIVE SUMMARY                                   -->
+    <!-- ===================================================================== -->
+    <section id="overview" class="border-b border-stone-200 bg-white pt-12 pb-16 sm:pt-16 sm:pb-20">
+      <div class="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <!-- Publication Badge & DOI -->
+        <div class="flex flex-wrap items-center gap-3 mb-6">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-inset ring-indigo-600/20">
+            Energy Economics &middot; Vol. 165 (2027) &middot; 109739
+          </span>
+          <a href="https://doi.org/10.1016/j.eneco.2026.109739" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 text-xs font-mono text-stone-500 hover:text-indigo-600 transition-colors">
+            DOI: 10.1016/j.eneco.2026.109739
+            <svg class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+            </svg>
+          </a>
+        </div>
+
+        <!-- Title -->
+        <h1 class="font-serif text-3xl font-bold tracking-tight text-stone-900 sm:text-5xl sm:leading-[1.12] max-w-4xl">
+          Market-based storage dispatch and capacity accreditation in electricity markets
+        </h1>
+
+        <!-- Authors -->
+        <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-sm text-stone-600">
+          <div class="flex items-center gap-2">
+            <span class="font-semibold text-stone-900">Siva Visvesvaran</span><sup>a,*</sup>
+            <span class="text-stone-300">&middot;</span>
+            <span class="font-semibold text-stone-900">Kaleb Smith</span><sup>b</sup>
+            <span class="text-stone-300">&middot;</span>
+            <span class="font-semibold text-stone-900">Jacob Mays</span><sup>b</sup>
+          </div>
+          <div class="text-stone-500 text-xs sm:text-sm">
+            Cornell University, Ithaca, NY (<sup>a</sup>Systems Engineering, <sup>b</sup>Civil &amp; Environmental Engineering)
+          </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="mt-7 flex flex-wrap items-center gap-3">
+          <a href="#waterfall" class="inline-flex items-center gap-2 rounded-xl bg-stone-900 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-stone-800 transition-colors">
+            Explore Interactive Data
+            <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </a>
+          <a href="https://doi.org/10.1016/j.eneco.2026.109739" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-medium text-stone-700 shadow-sm hover:bg-stone-50 transition-colors">
+            Read Full Paper (ScienceDirect)
+          </a>
+          <button onclick="copyBibtex()" class="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-4 py-2.5 text-sm font-medium text-stone-700 shadow-sm hover:bg-stone-50 transition-colors">
+            <svg class="h-4 w-4 text-stone-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Copy BibTeX
+          </button>
+        </div>
+
+        <!-- 3 High-Impact KPI Cards -->
+        <div class="mt-12 grid grid-cols-1 gap-5 sm:grid-cols-3">
+          <div class="rounded-2xl border border-amber-200/80 bg-amber-50/50 p-6">
+            <p class="font-mono text-3xl sm:text-4xl font-bold text-amber-700">89%</p>
+            <p class="mt-2 text-sm font-semibold text-stone-900">Non-Scarcity Missing Money</p>
+            <p class="mt-1 text-xs leading-relaxed text-stone-600">
+              Average share of battery missing money occurring <em>outside</em> traditional lost-load hours across studied cases and price caps.
+            </p>
+          </div>
+          <div class="rounded-2xl border border-rose-200/80 bg-rose-50/50 p-6">
+            <p class="font-mono text-3xl sm:text-4xl font-bold text-rose-700">20&times;</p>
+            <p class="mt-2 text-sm font-semibold text-stone-900">Unserved Energy Spike</p>
+            <p class="mt-1 text-xs leading-relaxed text-stone-600">
+              Jump in annual unserved energy in the high-storage Fuelx4 case when price caps drop from $10,000 to $1,500/MWh.
+            </p>
+          </div>
+          <div class="rounded-2xl border border-indigo-200/80 bg-indigo-50/50 p-6">
+            <p class="font-mono text-3xl sm:text-4xl font-bold text-indigo-700">5 Grid Mixes</p>
+            <p class="mt-2 text-sm font-semibold text-stone-900">Year-Long ERCOT PCM</p>
+            <p class="mt-1 text-xs leading-relaxed text-stone-600">
+              Stochastic production cost simulations evaluated across 4 price caps ($10k–$1.5k) and 3 capacity accreditation rules.
+            </p>
+          </div>
+        </div>
+
+        <!-- Executive Summary -->
+        <div class="mt-12 rounded-2xl border border-stone-200 bg-stone-50/70 p-6 sm:p-8">
+          <h2 class="text-xs font-bold uppercase tracking-widest text-stone-500 mb-3">Executive Summary &amp; Core Mechanism</h2>
+          <div class="space-y-3 text-sm sm:text-base leading-relaxed text-stone-700 editorial-prose max-w-none">
+            <p>
+              In electricity markets without storage, capacity payments can theoretically restore the &ldquo;missing money&rdquo; created by energy price caps without distorting real-time operations. <strong>Battery storage breaks this equivalence.</strong> Because storage operators bid based on private estimates of <em>intertemporal opportunity costs</em>—the expected future value of holding charge—capping future scarcity prices immediately lowers battery offers in the hours leading up to peak demand.
+            </p>
+            <p>
+              This price suppression triggers two compounding failures: (1) <strong>premature discharge</strong>, where batteries deplete their state of charge before true scarcity arrives (as observed in CAISO on September 6, 2022), increasing blackout risk; and (2) <strong>non-scarcity missing money</strong>, which standard capacity accreditation rules focused on loss-of-load hours fail to capture, creating large financial cross-subsidies across technologies.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 2: INTERACTIVE PROFIT DECOMPOSITION WATERFALL EXPLORER        -->
+    <!-- ===================================================================== -->
+    <section id="waterfall" class="py-16 sm:py-20 border-b border-stone-200">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="editorial-prose mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-indigo-600">Section 3 &amp; 4.3 &middot; Accounting Framework</span>
+          <h2 class="mt-2 font-serif text-2xl sm:text-3xl font-bold text-stone-900">
+            Battery Profit Decomposition Waterfall
+          </h2>
+          <p class="mt-3 text-sm sm:text-base text-stone-600 leading-relaxed">
+            How do price caps and capacity payments net out for battery storage? Select a future grid scenario, price cap, and capacity accreditation rule to decompose the annual profit impact ($/MW-yr) relative to the $10,000/MWh efficient benchmark.
+          </p>
+        </div>
+
+        <!-- Controls Bar -->
+        <div class="rounded-2xl border border-stone-200 bg-white p-4 sm:p-6 shadow-sm">
+          <div class="grid grid-cols-1 gap-5 lg:grid-cols-12 lg:items-end">
+            <!-- Scenario Selector -->
+            <div class="lg:col-span-4">
+              <label for="wf-scenario" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2">Grid Scenario</label>
+              <select id="wf-scenario" class="w-full rounded-xl border border-stone-300 bg-stone-50 px-3.5 py-2.5 text-sm font-medium text-stone-900 focus:border-indigo-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20">
+                <option value="4 Hr BESS">4 Hr BESS (21.4 GW Battery)</option>
+                <option value="4 Hr BESS Fuelx2" selected>4 Hr BESS Fuelx2 (32.9 GW — Fig. 11)</option>
+                <option value="4 Hr BESS Fuelx4">4 Hr BESS Fuelx4 (49.5 GW Battery)</option>
+                <option value="8 Hr BESS">8 Hr BESS (11.4 GW Battery)</option>
+              </select>
+            </div>
+
+            <!-- Price Cap Toggle -->
+            <div class="lg:col-span-4">
+              <span class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2">Energy Price Cap</span>
+              <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-stone-100 p-1" id="wf-cap-group">
+                <button data-cap="5000" class="wf-cap-btn rounded-lg py-2 text-xs font-mono font-medium transition-all text-stone-600 hover:text-stone-900">$5,000</button>
+                <button data-cap="2500" class="wf-cap-btn rounded-lg py-2 text-xs font-mono font-medium transition-all text-stone-600 hover:text-stone-900">$2,500</button>
+                <button data-cap="1500" class="wf-cap-btn rounded-lg py-2 text-xs font-mono font-medium transition-all bg-white text-stone-900 shadow-sm">$1,500</button>
+              </div>
+            </div>
+
+            <!-- Accreditation Rule Toggle -->
+            <div class="lg:col-span-4">
+              <span class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-2">Accreditation Rule</span>
+              <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-stone-100 p-1" id="wf-rule-group">
+                <button data-rule="LL" class="wf-rule-btn rounded-lg py-2 text-xs font-medium transition-all bg-white text-stone-900 shadow-sm">Scarcity (A<sup>LL</sup>)</button>
+                <button data-rule="MM" class="wf-rule-btn rounded-lg py-2 text-xs font-medium transition-all text-stone-600 hover:text-stone-900">Full MM (A<sup>MM</sup>)</button>
+                <button data-rule="P" class="wf-rule-btn rounded-lg py-2 text-xs font-medium transition-all text-stone-600 hover:text-stone-900">Physical (A<sup>P</sup>)</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Plotly Waterfall Chart -->
+          <div class="mt-6 border-t border-stone-100 pt-4">
+            <div id="waterfall-chart" class="chart-container"></div>
+          </div>
+
+          <!-- Dynamic Insight Callout -->
+          <div id="wf-insight" class="mt-4 rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-sm text-stone-800">
+            <!-- Populated dynamically via JS -->
+          </div>
+
+          <!-- Conditional Negative K Footnote -->
+          <div id="wf-neg-k-note" class="mt-3 hidden rounded-xl border border-rose-200 bg-rose-50/60 p-3.5 text-xs leading-relaxed text-rose-900">
+            <strong>Note on Negative Capacity Payment (<span class="math-var">K</span> &lt; 0):</strong> In the <em>4 Hr BESS Fuelx4</em> case at $2,500 and $1,500/MWh caps, inefficient battery dispatch increases scarcity frequency, making the reference gas turbine (NG CT) <em>more</em> profitable than in the benchmark. Unconstrained Net CONE accounting therefore implies a negative capacity payment (a charge); a real-world market with a zero price floor would set <span class="math-var">K</span> = 0.
+          </div>
+
+          <!-- Collapsible Math Accordion -->
+          <div class="mt-4 border-t border-stone-100 pt-4">
+            <button id="math-toggle-btn" onclick="toggleMathAccordion()" class="inline-flex items-center gap-2 text-xs font-semibold text-indigo-600 hover:text-indigo-800 transition-colors">
+              <svg id="math-chevron" class="h-4 w-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+              </svg>
+              View Accounting Equations (Eqs. 7&ndash;11, 25)
+            </button>
+            <div id="math-accordion" class="hidden mt-3 rounded-xl bg-stone-900 p-5 text-stone-100 text-xs sm:text-sm space-y-3">
+              <p class="text-stone-400 text-xs uppercase tracking-wider font-semibold">Exact Net Subsidy Identity</p>
+              <div class="font-mono text-sm sm:text-base text-amber-300 overflow-x-auto py-1">
+                S<sub>i</sub><sup>&alpha;</sup>(&theta; | &theta;*) = K<sub>i</sub><sup>&alpha;</sup>(&theta; | &theta;*) &minus; [ M<sub>i</sub><sup>LL</sup>(&theta; | &theta;*) + M<sub>i</sub><sup>NS</sup>(&theta; | &theta;*) &minus; O<sub>i</sub>(&theta; | &theta;*) + D<sub>i</sub>(&theta; | &theta;*) ]
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-stone-700 text-xs text-stone-300">
+                <div><strong class="text-amber-400">M<sub>i</sub><sup>LL</sup> (Lost-Load Missing Money):</strong> Suppressed benchmark rents during hours with unserved energy (<span class="math-var">t &isin; L*</span>).</div>
+                <div><strong class="text-amber-400">M<sub>i</sub><sup>NS</sup> (Non-Scarcity Missing Money):</strong> Suppressed rents in all other hours (<span class="math-var">t &notin; L*</span>), driven by lowered storage opportunity costs.</div>
+                <div><strong class="text-indigo-400">O<sub>i</sub> (Over-Compensation):</strong> Favorable price distortions, including cheaper battery charging costs under capped prices.</div>
+                <div><strong class="text-amber-400">D<sub>i</sub> (Dispatch Effect):</strong> Financial cost of suboptimal physical scheduling caused by distorted market signals.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 3: YEAR-LONG ERCOT SIMULATION DASHBOARD                       -->
+    <!-- ===================================================================== -->
+    <section id="dashboard" class="py-16 sm:py-20 border-b border-stone-200 bg-white">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="editorial-prose mb-8">
+          <span class="text-xs font-bold uppercase tracking-widest text-indigo-600">Section 4 &middot; Large-Scale Simulations</span>
+          <h2 class="mt-2 font-serif text-2xl sm:text-3xl font-bold text-stone-900">
+            Year-Long ERCOT Stochastic PCM Dashboard
+          </h2>
+          <p class="mt-3 text-sm sm:text-base text-stone-600 leading-relaxed">
+            Explore full-year rolling-horizon stochastic production cost simulations across five equilibrium capacity mixes—from a no-storage thermal baseline to high-renewable, high-storage futures.
+          </p>
+        </div>
+
+        <!-- Dashboard Tabs -->
+        <div class="flex flex-wrap gap-2 border-b border-stone-200 pb-3 mb-6" role="tablist">
+          <button id="tab-btn-a" onclick="switchDashboardTab('a')" class="dash-tab-btn rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all bg-stone-900 text-white shadow-sm">
+            A. Reliability &amp; Capacity Mix
+          </button>
+          <button id="tab-btn-b" onclick="switchDashboardTab('b')" class="dash-tab-btn rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all bg-stone-100 text-stone-600 hover:bg-stone-200 hover:text-stone-900">
+            B. Economic vs. Physical Accreditation
+          </button>
+          <button id="tab-btn-c" onclick="switchDashboardTab('c')" class="dash-tab-btn rounded-xl px-4 py-2.5 text-xs sm:text-sm font-semibold transition-all bg-stone-100 text-stone-600 hover:bg-stone-200 hover:text-stone-900">
+            C. Technology Cross-Subsidies
+          </button>
+        </div>
+
+        <!-- TAB A: RELIABILITY & CAPACITY MIX -->
+        <div id="tab-panel-a" class="dash-panel space-y-6">
+          <div class="rounded-2xl border border-stone-200 bg-stone-50/40 p-4 sm:p-6">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-stone-900">Annual Unserved Energy Across Price Caps (Table 3)</h3>
+                <p class="text-xs text-stone-500 mt-0.5">4-hour battery systems collapse under low caps, while 8-hour storage provides a physical buffer.</p>
+              </div>
+              <div class="inline-flex items-center gap-1 rounded-xl bg-stone-200/70 p-1">
+                <button id="scale-linear" onclick="setUnservedScale('linear')" class="rounded-lg px-3 py-1.5 text-xs font-semibold bg-white text-stone-900 shadow-sm transition-all">Linear Scale</button>
+                <button id="scale-log" onclick="setUnservedScale('log')" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-stone-600 hover:text-stone-900 transition-all">Log Scale</button>
+              </div>
+            </div>
+            <div id="unserved-chart" class="chart-container"></div>
+          </div>
+
+          <div class="rounded-2xl border border-stone-200 bg-stone-50/40 p-4 sm:p-6">
+            <div class="mb-4">
+              <h3 class="text-base font-bold text-stone-900">Installed Resource Capacity Mix by Case (Table 2, GW)</h3>
+              <p class="text-xs text-stone-500 mt-0.5">Zero-profit equilibrium portfolios generated via GenX.jl under a $10,000/MWh VoLL benchmark.</p>
+            </div>
+            <div id="capacity-chart" class="w-full" style="min-height: 320px;"></div>
+          </div>
+        </div>
+
+        <!-- TAB B: ECONOMIC VS PHYSICAL ACCREDITATION -->
+        <div id="tab-panel-b" class="dash-panel hidden">
+          <div class="rounded-2xl border border-stone-200 bg-stone-50/40 p-4 sm:p-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+              <div>
+                <label for="acc-case" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Grid Scenario</label>
+                <select id="acc-case" class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm font-medium text-stone-900 focus:border-indigo-500 focus:outline-none">
+                  <option value="Thermal Base">Thermal Base (No Battery)</option>
+                  <option value="4 Hr BESS">4 Hr BESS</option>
+                  <option value="4 Hr BESS Fuelx2">4 Hr BESS Fuelx2</option>
+                  <option value="4 Hr BESS Fuelx4" selected>4 Hr BESS Fuelx4 (Highest Divergence)</option>
+                  <option value="8 Hr BESS">8 Hr BESS</option>
+                </select>
+              </div>
+              <div>
+                <span class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Energy Price Cap</span>
+                <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-stone-200/70 p-1">
+                  <button data-cap="5000" class="acc-cap-btn rounded-lg py-2 text-xs font-mono font-medium text-stone-600 hover:text-stone-900">$5,000</button>
+                  <button data-cap="2500" class="acc-cap-btn rounded-lg py-2 text-xs font-mono font-medium text-stone-600 hover:text-stone-900">$2,500</button>
+                  <button data-cap="1500" class="acc-cap-btn rounded-lg py-2 text-xs font-mono font-medium bg-white text-stone-900 shadow-sm">$1,500</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="accreditation-chart" class="chart-container"></div>
+
+            <div id="acc-insight" class="mt-4 rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 text-sm text-stone-800">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB C: TECHNOLOGY CROSS-SUBSIDIES -->
+        <div id="tab-panel-c" class="dash-panel hidden">
+          <div class="rounded-2xl border border-stone-200 bg-stone-50/40 p-4 sm:p-6">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 mb-6">
+              <div class="lg:col-span-4">
+                <label for="sub-case" class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Grid Scenario</label>
+                <select id="sub-case" class="w-full rounded-xl border border-stone-300 bg-white px-3.5 py-2.5 text-sm font-medium text-stone-900 focus:border-indigo-500 focus:outline-none">
+                  <option value="Thermal Base">Thermal Base (No Battery)</option>
+                  <option value="4 Hr BESS">4 Hr BESS</option>
+                  <option value="4 Hr BESS Fuelx2">4 Hr BESS Fuelx2</option>
+                  <option value="4 Hr BESS Fuelx4" selected>4 Hr BESS Fuelx4</option>
+                  <option value="8 Hr BESS">8 Hr BESS</option>
+                </select>
+              </div>
+              <div class="lg:col-span-4">
+                <span class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Energy Price Cap</span>
+                <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-stone-200/70 p-1">
+                  <button data-cap="5000" class="sub-cap-btn rounded-lg py-2 text-xs font-mono font-medium text-stone-600 hover:text-stone-900">$5,000</button>
+                  <button data-cap="2500" class="sub-cap-btn rounded-lg py-2 text-xs font-mono font-medium text-stone-600 hover:text-stone-900">$2,500</button>
+                  <button data-cap="1500" class="sub-cap-btn rounded-lg py-2 text-xs font-mono font-medium bg-white text-stone-900 shadow-sm">$1,500</button>
+                </div>
+              </div>
+              <div class="lg:col-span-4">
+                <span class="block text-xs font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Accreditation Rule</span>
+                <div class="grid grid-cols-3 gap-1.5 rounded-xl bg-stone-200/70 p-1">
+                  <button data-rule="LL" class="sub-rule-btn rounded-lg py-2 text-xs font-medium text-stone-600 hover:text-stone-900">Scarcity (A<sup>LL</sup>)</button>
+                  <button data-rule="MM" class="sub-rule-btn rounded-lg py-2 text-xs font-medium bg-white text-stone-900 shadow-sm">Full MM (A<sup>MM</sup>)</button>
+                  <button data-rule="P" class="sub-rule-btn rounded-lg py-2 text-xs font-medium text-stone-600 hover:text-stone-900">Physical (A<sup>P</sup>)</button>
+                </div>
+              </div>
+            </div>
+
+            <div id="subsidy-chart" class="chart-container"></div>
+
+            <div id="sub-insight" class="mt-4 rounded-xl border border-stone-200 bg-white p-4 text-sm text-stone-700">
+              <!-- Populated dynamically -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- SECTION 4: INTERACTIVE METHODOLOGY PIPELINE                           -->
+    <!-- ===================================================================== -->
+    <section id="methodology" class="py-16 sm:py-20 bg-paper">
+      <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <div class="editorial-prose mb-10">
+          <span class="text-xs font-bold uppercase tracking-widest text-indigo-600">Appendix A &middot; Modeling Architecture</span>
+          <h2 class="mt-2 font-serif text-2xl sm:text-3xl font-bold text-stone-900">
+            Market-Based Storage Dispatch Pipeline (Fig. 2)
+          </h2>
+          <p class="mt-3 text-sm sm:text-base text-stone-600 leading-relaxed">
+            Click any stage in the sequential rolling-horizon simulation loop to inspect its inputs, outputs, and economic role.
+          </p>
+        </div>
+
+        <!-- 4-Step Interactive Pipeline -->
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-stretch">
+          <button onclick="selectPipelineStep(0)" id="pipe-step-0" class="pipe-btn text-left rounded-2xl border-2 border-indigo-600 bg-white p-5 shadow-sm transition-all hover:shadow-md">
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-xs font-mono font-bold text-white">01</span>
+              <span class="text-xs font-mono text-indigo-600 font-medium">&Omega;<sub>t</sub></span>
+            </div>
+            <h3 class="text-sm font-bold text-stone-900">KBoot Scenario Generator</h3>
+            <p class="mt-1.5 text-xs text-stone-500 leading-relaxed">kNN + block bootstrapping on 48-hr probabilistic forecasts.</p>
+          </button>
+
+          <button onclick="selectPipelineStep(1)" id="pipe-step-1" class="pipe-btn text-left rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition-all hover:border-stone-300 hover:shadow-md">
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-stone-100 text-xs font-mono font-bold text-stone-600">02</span>
+              <span class="text-xs font-mono text-stone-400 font-medium">&lambda;<sub>initial</sub></span>
+            </div>
+            <h3 class="text-sm font-bold text-stone-900">Multi-Interval Stochastic ED</h3>
+            <p class="mt-1.5 text-xs text-stone-500 leading-relaxed">Rolling lookahead economic dispatch with price cap suppression.</p>
+          </button>
+
+          <button onclick="selectPipelineStep(2)" id="pipe-step-2" class="pipe-btn text-left rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition-all hover:border-stone-300 hover:shadow-md">
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-stone-100 text-xs font-mono font-bold text-stone-600">03</span>
+              <span class="text-xs font-mono text-stone-400 font-medium">C<sup>D</sup>, C<sup>C</sup></span>
+            </div>
+            <h3 class="text-sm font-bold text-stone-900">Battery Offer Model</h3>
+            <p class="mt-1.5 text-xs text-stone-500 leading-relaxed">Derives discharge offers &amp; charge bids from SOC shadow price.</p>
+          </button>
+
+          <button onclick="selectPipelineStep(3)" id="pipe-step-3" class="pipe-btn text-left rounded-2xl border border-stone-200 bg-white p-5 shadow-sm transition-all hover:border-stone-300 hover:shadow-md">
+            <div class="flex items-center justify-between mb-3">
+              <span class="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-stone-100 text-xs font-mono font-bold text-stone-600">04</span>
+              <span class="text-xs font-mono text-stone-400 font-medium">&lambda;<sub>t</sub>, E<sub>t</sub></span>
+            </div>
+            <h3 class="text-sm font-bold text-stone-900">Single-Interval Clearing</h3>
+            <p class="mt-1.5 text-xs text-stone-500 leading-relaxed">Clears binding dispatch &amp; price, updates SOC, steps to t+1.</p>
+          </button>
+        </div>
+
+        <!-- Active Step Detail Panel -->
+        <div id="pipe-detail-panel" class="mt-6 rounded-2xl border border-stone-200 bg-white p-6 sm:p-8 shadow-sm">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===================================================================== -->
+  <!-- REPRODUCIBILITY FOOTER                                                -->
+  <!-- ===================================================================== -->
+  <footer class="border-t border-stone-200 bg-stone-900 text-stone-300 py-12">
+    <div class="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+        <div class="md:col-span-6">
+          <h3 class="font-serif text-lg font-bold text-white">Open-Source Code &amp; Reproducibility</h3>
+          <p class="mt-2 text-xs sm:text-sm text-stone-400 leading-relaxed max-w-lg">
+            All simulation code, scenario generation scripts, and production cost modeling experiments from this study are publicly available to support transparent energy market research.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-2">
+            <span class="inline-flex items-center gap-1.5 rounded-lg bg-stone-800 px-3 py-1.5 text-xs font-mono text-amber-300 border border-stone-700">
+              <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+              battery-dispatch
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-lg bg-stone-800 px-3 py-1.5 text-xs font-mono text-indigo-300 border border-stone-700">
+              <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+              KBoot
+            </span>
+            <span class="inline-flex items-center gap-1.5 rounded-lg bg-stone-800 px-3 py-1.5 text-xs font-mono text-emerald-300 border border-stone-700">
+              <svg class="h-3.5 w-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
+              pcm-via-genx-experiment
+            </span>
+          </div>
+        </div>
+        <div class="md:col-span-6 md:text-right flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-stone-400">Acknowledgment</p>
+            <p class="mt-1 text-xs sm:text-sm text-stone-400">
+              Supported by the Power Systems Engineering Research Center (PSERC) under Project M-47.
+            </p>
+          </div>
+          <p class="mt-6 text-xs text-stone-500">
+            Visvesvaran, S., Smith, K., &amp; Mays, J. (2027). <em>Energy Economics</em>, 165, 109739.
+          </p>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- JAVASCRIPT DATA & INTERACTIVE LOGIC                                   -->
+  <!-- ===================================================================== -->
+  <script>
+    // -------------------------------------------------------------------------
+    // 1. EXACT PAPER DATASETS
+    // -------------------------------------------------------------------------
+    const BIBTEX_STRING = `@article{visvesvaran2027market,
+  title={Market-based storage dispatch and capacity accreditation in electricity markets},
+  author={Visvesvaran, Siva and Smith, Kaleb and Mays, Jacob},
+  journal={Energy Economics},
+  volume={165},
+  pages={109739},
+  year={2027},
+  publisher={Elsevier},
+  doi={10.1016/j.eneco.2026.109739}
+}`;
+
+    // Battery Profit Decomposition ($/MW-yr) — Table B.11 & Net Subsidy Tables
+    const WATERFALL_DATA = {
+      '4 Hr BESS': {
+        5000: { M_LL: 1774, M_NS: 17489, O: 662, D: 43, K_LL: 6673, S_LL: -11971, S_MM: 58, S_P: 10185 },
+        2500: { M_LL: 2265, M_NS: 24236, O: 520, D: 29, K_LL: 8615, S_LL: -17394, S_MM: 120, S_P: 13561 },
+        1500: { M_LL: 2586, M_NS: 27787, O: 838, D: 206, K_LL: 9988, S_LL: -19753, S_MM: 243, S_P: 15999 }
+      },
+      '4 Hr BESS Fuelx2': {
+        5000: { M_LL: 1559, M_NS: 21960, O: 2148, D: 131, K_LL: 13466, S_LL: -8035, S_MM: 2019, S_P: 9524 },
+        2500: { M_LL: 2338, M_NS: 34639, O: 3892, D: 547, K_LL: 20725, S_LL: -12907, S_MM: 3066, S_P: 14118 },
+        1500: { M_LL: 2650, M_NS: 38560, O: 22736, D: 14227, K_LL: 19456, S_LL: -13244, S_MM: 2552, S_P: 12126 }
+      },
+      '4 Hr BESS Fuelx4': {
+        5000: { M_LL: 1126, M_NS: 7788, O: 4983, D: 505, K_LL: 6158, S_LL: 1721, S_MM: 4223, S_P: 4372 },
+        2500: { M_LL: 1690, M_NS: 16237, O: 81411, D: 58159, K_LL: -5956, S_LL: -630, S_MM: -6104, S_P: -3194 },
+        1500: { M_LL: 1922, M_NS: 25639, O: 102856, D: 70130, K_LL: -12405, S_LL: -7238, S_MM: -26672, S_P: -12515 }
+      },
+      '8 Hr BESS': {
+        5000: { M_LL: 6206, M_NS: 29954, O: 1304, D: 122, K_LL: 25347, S_LL: -9630, S_MM: 1150, S_P: 14516 },
+        2500: { M_LL: 9308, M_NS: 43906, O: 1771, D: 123, K_LL: 37371, S_LL: -14195, S_MM: 1624, S_P: 21406 },
+        1500: { M_LL: 10612, M_NS: 49870, O: 2780, D: 175, K_LL: 42525, S_LL: -15353, S_MM: 2441, S_P: 24669 }
+      }
+    };
+
+    // Table 2: Resource Capacities (GW)
+    const CASES = ['Thermal Base', '4 Hr BESS', '4 Hr BESS Fuelx2', '4 Hr BESS Fuelx4', '8 Hr BESS'];
+    const CAPACITY_MIX = {
+      'NG CC':   [46.8, 34.4, 26.3, 24.9, 34.4],
+      'NG CT':   [9.7,  10.0, 12.0, 8.8,  9.8],
+      'Wind':    [33.5, 57.0, 72.6, 79.1, 55.8],
+      'Solar':   [16.7, 19.0, 46.4, 68.3, 20.0],
+      'Battery': [0.0,  21.4, 32.9, 49.5, 11.4]
+    };
+
+    // Table 3: Unserved Energy (MWh)
+    const UNSERVED_ENERGY = {
+      10000: [4643, 14561, 15143, 9572,   15831],
+      5000:  [4643, 15319, 15217, 11998,  15831],
+      2500:  [4643, 15319, 15913, 104273, 15831],
+      1500:  [4643, 16282, 48615, 192868, 16459]
+    };
+
+    // Tables B.8 - B.10: Accreditation Values [NG CC, NG CT, Wind, Solar, Battery]
+    const TECHS = ['NG CC', 'NG CT', 'Wind', 'Solar', 'Battery'];
+    const ACCREDITATION = {
+      'Thermal Base': {
+        LL: { 5000: [1.00,1.00,0.22,0.00,null], 2500: [1.00,1.00,0.22,0.00,null], 1500: [0.97,0.97,0.21,0.00,null] },
+        MM: { 5000: [1.00,1.00,0.22,0.00,null], 2500: [1.00,1.00,0.22,0.00,null], 1500: [0.97,0.97,0.21,0.00,null] },
+        P:  [1.00,1.00,0.22,0.00,null]
+      },
+      '4 Hr BESS': {
+        LL: { 5000: [1.00,1.00,0.14,0.08,0.06], 2500: [1.00,1.00,0.14,0.09,0.06], 1500: [1.00,1.00,0.14,0.09,0.06] },
+        MM: { 5000: [1.00,1.00,0.16,0.09,0.18], 2500: [1.00,1.00,0.15,0.10,0.18], 1500: [1.00,1.00,0.15,0.10,0.18] },
+        P:  [1.00,1.00,0.28,0.10,0.28]
+      },
+      '4 Hr BESS Fuelx2': {
+        LL: { 5000: [1.00,1.00,0.17,0.00,0.10], 2500: [1.00,1.00,0.17,0.00,0.10], 1500: [1.00,1.00,0.17,0.00,0.10] },
+        MM: { 5000: [0.99,0.99,0.17,0.07,0.18], 2500: [0.99,0.98,0.17,0.06,0.18], 1500: [0.96,0.91,0.17,0.08,0.17] },
+        P:  [1.00,1.00,0.24,0.08,0.24]
+      },
+      '4 Hr BESS Fuelx4': {
+        LL: { 5000: [1.00,1.00,0.18,0.00,0.11], 2500: [1.00,1.00,0.18,0.00,0.11], 1500: [1.00,1.00,0.18,0.00,0.11] },
+        MM: { 5000: [0.80,0.78,0.18,0.14,0.12], 2500: [0.66,0.55,0.20,0.18,0.12], 1500: [0.53,0.42,0.22,0.21,0.12] },
+        P:  [1.00,1.00,0.20,0.10,0.16]
+      },
+      '8 Hr BESS': {
+        LL: { 5000: [1.00,1.00,0.15,0.04,0.25], 2500: [1.00,1.00,0.15,0.04,0.25], 1500: [1.00,1.00,0.15,0.04,0.25] },
+        MM: { 5000: [0.99,0.99,0.15,0.10,0.35], 2500: [0.99,0.99,0.15,0.10,0.35], 1500: [1.00,0.99,0.15,0.10,0.35] },
+        P:  [1.00,1.00,0.24,0.08,0.48]
+      }
+    };
+
+    // Tables B.12 - B.14: Net Subsidies ($/MW-yr) [NG CC, NG CT, Wind, Solar, Battery]
+    const NET_SUBSIDIES = {
+      LL: {
+        'Thermal Base':     { 5000:[0,0,0,0,null], 2500:[56,0,4,43,null], 1500:[1306,0,112,1670,null] },
+        '4 Hr BESS':        { 5000:[-1,0,-1319,-1042,-11971], 2500:[-4,0,-2001,-1473,-17394], 1500:[223,0,-2331,-1395,-19753] },
+        '4 Hr BESS Fuelx2': { 5000:[-81,0,1603,-7639,-8035], 2500:[2329,0,1848,-11810,-12907], 1500:[21266,0,4565,-11189,-13244] },
+        '4 Hr BESS Fuelx4': { 5000:[500,0,2428,-8485,1721], 2500:[127869,0,17249,1222,-630], 1500:[159216,0,10041,-7561,-7238] },
+        '8 Hr BESS':        { 5000:[126,0,334,-5667,-9630], 2500:[44,0,378,-8659,-14195], 1500:[992,0,641,-9328,-15353] }
+      },
+      MM: {
+        'Thermal Base':     { 5000:[0,0,0,0,null], 2500:[56,0,4,43,null], 1500:[1332,0,119,1670,null] },
+        '4 Hr BESS':        { 5000:[145,0,524,-191,58], 2500:[147,0,487,-112,120], 1500:[515,0,695,71,243] },
+        '4 Hr BESS Fuelx2': { 5000:[302,0,1406,1083,2019], 2500:[4067,0,1703,1278,3066], 1500:[32135,0,7457,4810,2552] },
+        '4 Hr BESS Fuelx4': { 5000:[1582,0,5060,1474,4223], 2500:[116898,0,7546,-16000,-6104], 1500:[127907,0,-27563,-63657,-26672] },
+        '8 Hr BESS':        { 5000:[354,0,648,394,1150], 2500:[387,0,661,404,1624], 1500:[1589,0,901,1101,2441] }
+      },
+      P: {
+        'Thermal Base':     { 5000:[0,0,0,0,null], 2500:[56,0,4,43,null], 1500:[1306,0,112,1670,null] },
+        '4 Hr BESS':        { 5000:[-1,0,13130,464,10185], 2500:[-4,0,18323,-665,13561], 1500:[223,0,21135,-391,15999] },
+        '4 Hr BESS Fuelx2': { 5000:[-81,0,10308,2242,9524], 2500:[2329,0,15246,3396,14118], 1500:[21266,0,17143,3086,12126] },
+        '4 Hr BESS Fuelx4': { 5000:[500,0,3801,-3266,4372], 2500:[127869,0,15922,-3826,-3194], 1500:[159216,0,7286,-18036,-12515] },
+        '8 Hr BESS':        { 5000:[126,0,9523,-1202,14516], 2500:[44,0,13927,-2075,21406], 1500:[992,0,15968,-1880,24669] }
+      }
+    };
+
+    // Methodology Pipeline Steps (Fig. 2)
+    const PIPELINE_STEPS = [
+      {
+        title: '01. KBoot Scenario Generator',
+        inputs: 'Historical 48-hr probabilistic wind, solar & load forecasts (99 quantiles) + realized system state at hour t.',
+        outputs: 'Set of k = 16 correlated future net-load trajectories (Ωt) extending through the end of the next operating day.',
+        intuition: 'Combines k-nearest neighbors (kNN) in quantile space with block bootstrapping. This preserves realistic temporal autocorrelation and cross-correlations between wind, solar, and demand while conditioning on current forecast uncertainty.'
+      },
+      {
+        title: '02. Multi-Interval Stochastic Economic Dispatch (SED)',
+        inputs: 'Net-load scenarios (Ωt), generator capacities & costs, battery physical limits, and administrative price cap.',
+        outputs: 'Provisional future electricity price scenarios (λinitial), capped at the prevailing market price cap if applicable.',
+        intuition: 'Simulates a risk-neutral central planner minimizing expected system cost under uncertainty. Both the system operator and battery owner share these exact price scenarios, isolating market-design distortions from forecasting asymmetry.'
+      },
+      {
+        title: '03. Battery Offer Generation Model',
+        inputs: 'Capped price scenarios (λinitial), current state of charge (Et-1), efficiency (η), and non-performance penalty τ·(VoLL − Cap).',
+        outputs: 'Discharge offer CD = (1/η)·ρt and charge bid CC = η·ρt, derived from the SOC balance shadow price ρt.',
+        intuition: 'The shadow price ρt captures the marginal opportunity cost of retaining stored energy for future hours. When price caps and weak penalties suppress future upside, ρt drops—causing batteries to submit lower offers and discharge prematurely.'
+      },
+      {
+        title: '04. Single-Interval Market Clearing',
+        inputs: 'Realized net demand at hour t, thermal generator offers, and battery bids/offers (CC, CD).',
+        outputs: 'Binding clearing price (λt), physical dispatch, unserved energy (if any), and updated state of charge (Et) for step t+1.',
+        intuition: 'Mimics real-time ISO market clearing. If premature discharge in earlier hours depleted Et, the system enters peak hours with insufficient stored energy, resulting in avoidable lost load.'
+      }
+    ];
+
+    // -------------------------------------------------------------------------
+    // 2. STATE MANAGEMENT
+    // -------------------------------------------------------------------------
+    const state = {
+      wfScenario: '4 Hr BESS Fuelx2',
+      wfCap: 1500,
+      wfRule: 'LL',
+      dashTab: 'a',
+      unservedScale: 'linear',
+      accCase: '4 Hr BESS Fuelx4',
+      accCap: 1500,
+      subCase: '4 Hr BESS Fuelx4',
+      subCap: 1500,
+      subRule: 'MM'
+    };
+
+    const PLOTLY_CONFIG = {
+      responsive: true,
+      displayModeBar: true,
+      modeBarButtonsToRemove: ['lasso2d', 'select2d', 'autoScale2d'],
+      displaylogo: false
+    };
+
+    const FONT_FAMILY = 'Inter, system-ui, sans-serif';
+
+    // Helper: Format currency
+    function fmtDollar(val) {
+      const sign = val < 0 ? '−' : (val > 0 ? '+' : '');
+      return `${sign}$${Math.abs(Math.round(val)).toLocaleString()}`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. WATERFALL CHART RENDERING
+    // -------------------------------------------------------------------------
+    function renderWaterfall() {
+      const row = WATERFALL_DATA[state.wfScenario][state.wfCap];
+      const M_LL = row.M_LL;
+      const M_NS = row.M_NS;
+      const O = row.O;
+      const D = row.D;
+
+      let S, K;
+      if (state.wfRule === 'LL') {
+        S = row.S_LL;
+        K = row.K_LL;
+      } else if (state.wfRule === 'MM') {
+        S = row.S_MM;
+        K = S + (M_LL + M_NS - O + D);
+      } else {
+        S = row.S_P;
+        K = S + (M_LL + M_NS - O + D);
+      }
+
+      const xLabels = [
+        'Lost-load<br>missing money',
+        'Non-scarcity<br>missing money',
+        'Over-<br>compensation',
+        'Dispatch<br>effect',
+        'Capacity<br>payment',
+        'Net<br>subsidy'
+      ];
+      const yValues = [-M_LL, -M_NS, O, -D, K, S];
+      const textLabels = [
+        fmtDollar(-M_LL),
+        fmtDollar(-M_NS),
+        fmtDollar(O),
+        fmtDollar(-D),
+        fmtDollar(K),
+        fmtDollar(S)
+      ];
+
+      const trace = {
+        type: 'waterfall',
+        orientation: 'v',
+        measure: ['relative', 'relative', 'relative', 'relative', 'relative', 'total'],
+        x: xLabels,
+        y: yValues,
+        text: textLabels,
+        textposition: 'outside',
+        textfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#1c1917' },
+        connector: { line: { color: '#a8a29e', width: 1, dash: 'dot' } },
+        decreasing: { marker: { color: '#f59e0b', line: { color: '#b45309', width: 1 } } },
+        increasing: { marker: { color: '#4f46e5', line: { color: '#3730a3', width: 1 } } },
+        totals: {
+          marker: {
+            color: S < 0 ? '#e11d48' : '#10b981',
+            line: { color: S < 0 ? '#9f1239' : '#047857', width: 1 }
+          }
+        },
+        hovertemplate: '<b>%{x}</b><br>Impact: %{text}/MW-yr<extra></extra>'
+      };
+
+      const ruleName = state.wfRule === 'LL' ? 'Scarcity Event (A^LL)' : (state.wfRule === 'MM' ? 'Full Missing Money (A^MM)' : 'Physical (A^P)');
+      const layout = {
+        title: {
+          text: `${state.wfScenario} · $${state.wfCap.toLocaleString()}/MWh Cap · ${ruleName}`,
+          font: { family: FONT_FAMILY, size: 14, color: '#44403c' },
+          x: 0.01,
+          xanchor: 'left'
+        },
+        font: { family: FONT_FAMILY, size: 12, color: '#44403c' },
+        yaxis: {
+          title: '$/MW-yr',
+          gridcolor: '#e7e5e4',
+          zerolinecolor: '#1c1917',
+          zerolinewidth: 1.5,
+          tickprefix: '$',
+          separatethousands: true
+        },
+        xaxis: { tickfont: { size: 11 } },
+        margin: { l: 75, r: 25, t: 50, b: 60 },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)',
+        showlegend: false
+      };
+
+      Plotly.newPlot('waterfall-chart', [trace], layout, PLOTLY_CONFIG);
+
+      // Update Insight Callout
+      const nsShare = ((M_NS / (M_LL + M_NS)) * 100).toFixed(1);
+      const statusText = S < 0
+        ? `<span class="font-semibold text-rose-700">under-remunerated by ${fmtDollar(S)}/MW-yr</span>`
+        : `<span class="font-semibold text-emerald-700">over-remunerated by ${fmtDollar(S)}/MW-yr</span>`;
+
+      document.getElementById('wf-insight').innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span class="font-semibold text-stone-900">Key Takeaway:</span>
+            In this configuration, <strong class="font-mono text-amber-800">${nsShare}%</strong> of battery missing money
+            (<span class="font-mono">$${M_NS.toLocaleString()}</span> of <span class="font-mono">$${(M_LL + M_NS).toLocaleString()}/MW-yr</span>)
+            occurs <em>outside</em> lost-load hours. After accounting for over-compensation, dispatch losses, and the
+            <span class="font-mono">${fmtDollar(K)}</span> capacity payment, batteries are ${statusText}.
+          </div>
+        </div>
+      `;
+
+      // Show/Hide Negative K Footnote
+      const negKNote = document.getElementById('wf-neg-k-note');
+      if (K < 0) {
+        negKNote.classList.remove('hidden');
+      } else {
+        negKNote.classList.add('hidden');
+      }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. DASHBOARD TAB A: UNSERVED ENERGY & CAPACITY MIX
+    // -------------------------------------------------------------------------
+    function renderTabA() {
+      const caps = [
+        { key: 10000, label: '$10,000/MWh (Benchmark)', color: '#4f46e5' },
+        { key: 5000,  label: '$5,000/MWh', color: '#0ea5e9' },
+        { key: 2500,  label: '$2,500/MWh', color: '#f59e0b' },
+        { key: 1500,  label: '$1,500/MWh', color: '#e11d48' }
+      ];
+
+      const unservedTraces = caps.map(c => ({
+        type: 'bar',
+        name: c.label,
+        x: CASES,
+        y: UNSERVED_ENERGY[c.key],
+        marker: { color: c.color, line: { width: 0 } },
+        hovertemplate: '<b>%{x}</b><br>' + c.label + '<br>Unserved Energy: %{y:,.0f} MWh<extra></extra>'
+      }));
+
+      const unservedLayout = {
+        barmode: 'group',
+        font: { family: FONT_FAMILY, size: 12, color: '#44403c' },
+        yaxis: {
+          title: 'Annual Unserved Energy (MWh)',
+          type: state.unservedScale,
+          gridcolor: '#e7e5e4',
+          separatethousands: true
+        },
+        legend: { orientation: 'h', y: 1.15, x: 0 },
+        margin: { l: 75, r: 20, t: 40, b: 50 },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)'
+      };
+
+      Plotly.newPlot('unserved-chart', unservedTraces, unservedLayout, PLOTLY_CONFIG);
+
+      // Capacity Mix Stacked Horizontal Bar Chart
+      const techColors = {
+        'NG CC':   '#475569',
+        'NG CT':   '#94a3b8',
+        'Wind':    '#0ea5e9',
+        'Solar':   '#eab308',
+        'Battery': '#f97316'
+      };
+
+      const capTraces = Object.keys(CAPACITY_MIX).map(tech => ({
+        type: 'bar',
+        orientation: 'h',
+        name: tech,
+        y: CASES,
+        x: CAPACITY_MIX[tech],
+        marker: { color: techColors[tech] },
+        hovertemplate: '<b>%{y}</b><br>' + tech + ': %{x:.1f} GW<extra></extra>'
+      }));
+
+      const capLayout = {
+        barmode: 'stack',
+        font: { family: FONT_FAMILY, size: 12, color: '#44403c' },
+        xaxis: { title: 'Installed Capacity (GW)', gridcolor: '#e7e5e4' },
+        yaxis: { autorange: 'reversed' },
+        legend: { orientation: 'h', y: 1.18, x: 0 },
+        margin: { l: 125, r: 20, t: 35, b: 45 },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)'
+      };
+
+      Plotly.newPlot('capacity-chart', capTraces, capLayout, PLOTLY_CONFIG);
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. DASHBOARD TAB B: ECONOMIC VS PHYSICAL ACCREDITATION
+    // -------------------------------------------------------------------------
+    function renderTabB() {
+      const data = ACCREDITATION[state.accCase];
+      const ll = data.LL[state.accCap];
+      const mm = data.MM[state.accCap];
+      const phys = data.P;
+
+      const traces = [
+        {
+          type: 'bar',
+          name: 'Scarcity Event (A^LL)',
+          x: TECHS,
+          y: ll,
+          marker: { color: '#f59e0b' },
+          hovertemplate: '<b>%{x}</b><br>Scarcity Event (A^LL): %{y:.2f}<extra></extra>'
+        },
+        {
+          type: 'bar',
+          name: 'Full Missing Money (A^MM)',
+          x: TECHS,
+          y: mm,
+          marker: { color: '#4f46e5' },
+          hovertemplate: '<b>%{x}</b><br>Full Missing Money (A^MM): %{y:.2f}<extra></extra>'
+        },
+        {
+          type: 'bar',
+          name: 'Physical Reliability (A^P)',
+          x: TECHS,
+          y: phys,
+          marker: { color: '#10b981' },
+          hovertemplate: '<b>%{x}</b><br>Physical (A^P): %{y:.2f}<extra></extra>'
+        }
+      ];
+
+      const layout = {
+        barmode: 'group',
+        title: {
+          text: `${state.accCase} · $${state.accCap.toLocaleString()}/MWh Cap`,
+          font: { family: FONT_FAMILY, size: 14, color: '#44403c' },
+          x: 0.01,
+          xanchor: 'left'
+        },
+        font: { family: FONT_FAMILY, size: 12, color: '#44403c' },
+        yaxis: { title: 'Accreditation Factor (0.00 – 1.00)', range: [0, 1.08], gridcolor: '#e7e5e4' },
+        legend: { orientation: 'h', y: 1.13, x: 0 },
+        margin: { l: 65, r: 20, t: 55, b: 45 },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)'
+      };
+
+      Plotly.newPlot('accreditation-chart', traces, layout, PLOTLY_CONFIG);
+
+      // Dynamic Insight
+      let note = '';
+      if (state.accCase === 'Thermal Base') {
+        note = 'Without battery storage, economic accreditation (A<sup>LL</sup> and A<sup>MM</sup>) aligns closely with physical accreditation (A<sup>P</sup>), confirming that intertemporal storage dynamics are what drive the divergence.';
+      } else if (state.accCase === '4 Hr BESS Fuelx4') {
+        note = `In <strong>4 Hr BESS Fuelx4</strong> at $${state.accCap.toLocaleString()}/MWh, Solar receives <strong>0.00</strong> under Scarcity Event (A<sup>LL</sup>) because lost load occurs after sunset, yet reaches <strong>${mm[3].toFixed(2)}</strong> under Full Missing Money (A<sup>MM</sup>) due to daytime price suppression. Meanwhile, NG CC &amp; NG CT drop sharply under A<sup>MM</sup> (${mm[0].toFixed(2)} and ${mm[1].toFixed(2)}) because batteries are marginal during hours when thermal units operate below full output.`;
+      } else {
+        note = `In <strong>${state.accCase}</strong>, Battery accreditation rises from <strong>${ll[4].toFixed(2)}</strong> (Scarcity Event) to <strong>${mm[4].toFixed(2)}</strong> (Full Missing Money) as non-scarcity price suppression is counted, while Physical accreditation assigns <strong>${phys[4].toFixed(2)}</strong>.`;
+      }
+      document.getElementById('acc-insight').innerHTML = `<span class="font-semibold text-indigo-900">Accreditation Insight:</span> ${note}`;
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. DASHBOARD TAB C: TECHNOLOGY CROSS-SUBSIDIES
+    // -------------------------------------------------------------------------
+    function renderTabC() {
+      const vals = NET_SUBSIDIES[state.subRule][state.subCase][state.subCap];
+      const colors = vals.map(v => {
+        if (v === null || v === 0) return '#94a3b8';
+        return v > 0 ? '#10b981' : '#e11d48';
+      });
+      const textLabels = vals.map(v => v === null ? 'N/A' : fmtDollar(v));
+
+      const trace = {
+        type: 'bar',
+        x: TECHS,
+        y: vals,
+        text: textLabels,
+        textposition: 'outside',
+        textfont: { family: 'JetBrains Mono, monospace', size: 11, color: '#1c1917' },
+        marker: { color: colors },
+        hovertemplate: '<b>%{x}</b><br>Net Subsidy: %{text}/MW-yr<extra></extra>'
+      };
+
+      const ruleName = state.subRule === 'LL' ? 'Scarcity Event (A^LL)' : (state.subRule === 'MM' ? 'Full Missing Money (A^MM)' : 'Physical (A^P)');
+      const layout = {
+        title: {
+          text: `${state.subCase} · $${state.subCap.toLocaleString()}/MWh Cap · ${ruleName}`,
+          font: { family: FONT_FAMILY, size: 14, color: '#44403c' },
+          x: 0.01,
+          xanchor: 'left'
+        },
+        font: { family: FONT_FAMILY, size: 12, color: '#44403c' },
+        yaxis: {
+          title: 'Net Subsidy ($/MW-yr)',
+          gridcolor: '#e7e5e4',
+          zerolinecolor: '#1c1917',
+          zerolinewidth: 1.5,
+          tickprefix: '$',
+          separatethousands: true
+        },
+        margin: { l: 80, r: 25, t: 55, b: 45 },
+        paper_bgcolor: 'rgba(0,0,0,0)',
+        plot_bgcolor: 'rgba(0,0,0,0)'
+      };
+
+      Plotly.newPlot('subsidy-chart', [trace], layout, PLOTLY_CONFIG);
+
+      document.getElementById('sub-insight').innerHTML = `
+        <span class="font-semibold text-stone-900">Reading this chart:</span>
+        <span class="text-emerald-700 font-semibold">Positive bars</span> indicate over-remuneration relative to the $10,000/MWh efficient benchmark;
+        <span class="text-rose-700 font-semibold">negative bars</span> indicate structural under-remuneration.
+        <strong>NG CT</strong> is always $0/MW-yr because it serves as the reference technology setting the capacity payment rate (Net CONE).
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. METHODOLOGY PIPELINE INTERACTIVITY
+    // -------------------------------------------------------------------------
+    function selectPipelineStep(idx) {
+      const step = PIPELINE_STEPS[idx];
+      document.querySelectorAll('.pipe-btn').forEach((btn, i) => {
+        const badge = btn.querySelector('span');
+        if (i === idx) {
+          btn.classList.remove('border', 'border-stone-200');
+          btn.classList.add('border-2', 'border-indigo-600');
+          badge.classList.remove('bg-stone-100', 'text-stone-600');
+          badge.classList.add('bg-indigo-600', 'text-white');
+        } else {
+          btn.classList.remove('border-2', 'border-indigo-600');
+          btn.classList.add('border', 'border-stone-200');
+          badge.classList.remove('bg-indigo-600', 'text-white');
+          badge.classList.add('bg-stone-100', 'text-stone-600');
+        }
+      });
+
+      document.getElementById('pipe-detail-panel').innerHTML = `
+        <h3 class="font-serif text-xl font-bold text-stone-900">${step.title}</h3>
+        <div class="mt-4 grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="rounded-xl bg-stone-50 p-4 border border-stone-200/70">
+            <p class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Inputs</p>
+            <p class="text-sm text-stone-700 leading-relaxed">${step.inputs}</p>
+          </div>
+          <div class="rounded-xl bg-indigo-50/50 p-4 border border-indigo-200/60">
+            <p class="text-xs font-bold uppercase tracking-wider text-indigo-700 mb-1">Outputs</p>
+            <p class="text-sm text-stone-700 leading-relaxed">${step.outputs}</p>
+          </div>
+        </div>
+        <div class="mt-4 pt-4 border-t border-stone-100">
+          <p class="text-xs font-bold uppercase tracking-wider text-stone-500 mb-1">Core Intuition</p>
+          <p class="text-sm text-stone-700 leading-relaxed">${step.intuition}</p>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. UI CONTROLS & EVENT LISTENERS
+    // -------------------------------------------------------------------------
+    function switchDashboardTab(tab) {
+      state.dashTab = tab;
+      ['a', 'b', 'c'].forEach(t => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const panel = document.getElementById(`tab-panel-${t}`);
+        if (t === tab) {
+          btn.classList.remove('bg-stone-100', 'text-stone-600');
+          btn.classList.add('bg-stone-900', 'text-white', 'shadow-sm');
+          panel.classList.remove('hidden');
+        } else {
+          btn.classList.remove('bg-stone-900', 'text-white', 'shadow-sm');
+          btn.classList.add('bg-stone-100', 'text-stone-600');
+          panel.classList.add('hidden');
+        }
+      });
+
+      if (tab === 'a') {
+        renderTabA();
+        setTimeout(() => {
+          Plotly.Plots.resize('unserved-chart');
+          Plotly.Plots.resize('capacity-chart');
+        }, 50);
+      } else if (tab === 'b') {
+        renderTabB();
+        setTimeout(() => Plotly.Plots.resize('accreditation-chart'), 50);
+      } else if (tab === 'c') {
+        renderTabC();
+        setTimeout(() => Plotly.Plots.resize('subsidy-chart'), 50);
+      }
+    }
+
+    function setUnservedScale(scale) {
+      state.unservedScale = scale;
+      const linBtn = document.getElementById('scale-linear');
+      const logBtn = document.getElementById('scale-log');
+      if (scale === 'linear') {
+        linBtn.classList.add('bg-white', 'text-stone-900', 'shadow-sm');
+        linBtn.classList.remove('text-stone-600');
+        logBtn.classList.remove('bg-white', 'text-stone-900', 'shadow-sm');
+        logBtn.classList.add('text-stone-600');
+      } else {
+        logBtn.classList.add('bg-white', 'text-stone-900', 'shadow-sm');
+        logBtn.classList.remove('text-stone-600');
+        linBtn.classList.remove('bg-white', 'text-stone-900', 'shadow-sm');
+        linBtn.classList.add('text-stone-600');
+      }
+      renderTabA();
+    }
+
+    function toggleMathAccordion() {
+      const acc = document.getElementById('math-accordion');
+      const chev = document.getElementById('math-chevron');
+      acc.classList.toggle('hidden');
+      chev.classList.toggle('rotate-90');
+    }
+
+    // Clipboard Copy using document.execCommand('copy') for iframe compatibility
+    function copyBibtex() {
+      const textarea = document.createElement('textarea');
+      textarea.value = BIBTEX_STRING;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('BibTeX citation copied to clipboard');
+      } catch (err) {
+        showToast('Unable to copy automatically — please copy from DOI link');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-message').textContent = msg;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2800);
+    }
+
+    // Wire up button groups
+    function setupToggleGroup(selector, stateKey, renderFn, parseIntVal = false) {
+      const buttons = document.querySelectorAll(selector);
+      buttons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.cap || btn.dataset.rule;
+          state[stateKey] = parseIntVal ? parseInt(val, 10) : val;
+          buttons.forEach(b => {
+            b.classList.remove('bg-white', 'text-stone-900', 'shadow-sm');
+            b.classList.add('text-stone-600');
+          });
+          btn.classList.add('bg-white', 'text-stone-900', 'shadow-sm');
+          btn.classList.remove('text-stone-600');
+          renderFn();
+        });
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // Waterfall listeners
+      document.getElementById('wf-scenario').addEventListener('change', (e) => {
+        state.wfScenario = e.target.value;
+        renderWaterfall();
+      });
+      setupToggleGroup('.wf-cap-btn', 'wfCap', renderWaterfall, true);
+      setupToggleGroup('.wf-rule-btn', 'wfRule', renderWaterfall, false);
+
+      // Tab B listeners
+      document.getElementById('acc-case').addEventListener('change', (e) => {
+        state.accCase = e.target.value;
+        renderTabB();
+      });
+      setupToggleGroup('.acc-cap-btn', 'accCap', renderTabB, true);
+
+      // Tab C listeners
+      document.getElementById('sub-case').addEventListener('change', (e) => {
+        state.subCase = e.target.value;
+        renderTabC();
+      });
+      setupToggleGroup('.sub-cap-btn', 'subCap', renderTabC, true);
+      setupToggleGroup('.sub-rule-btn', 'subRule', renderTabC, false);
+
+      // Initial renders
+      renderWaterfall();
+      renderTabA();
+      selectPipelineStep(0);
+    });
+
+    // Resize Plotly charts cleanly on window resize
+    window.addEventListener('resize', () => {
+      Plotly.Plots.resize('waterfall-chart');
+      if (state.dashTab === 'a') {
+        Plotly.Plots.resize('unserved-chart');
+        Plotly.Plots.resize('capacity-chart');
+      } else if (state.dashTab === 'b') {
+        Plotly.Plots.resize('accreditation-chart');
+      } else if (state.dashTab === 'c') {
+        Plotly.Plots.resize('subsidy-chart');
+      }
+    });
+  </script>
+</body>
+</html>

@@ -17,5 +17,8 @@ main:
     
   - title: "SMP Data"
     url: /smp_data/
+
+  - title: "Project"
+    url: /project/
     
 
